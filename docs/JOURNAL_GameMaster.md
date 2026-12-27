@@ -1,0 +1,44 @@
+# JOURNAL — GameMaster
+
+**Project:** Corrosive Engine
+
+Records GameMaster decisions for the deterministic ENGINE. Golden Loop: the LLM proposes, the GameMaster validates, World / Playthrough / Cast persist, the Narrator presents. The LLM never writes World, Flags or Mode; the GameMaster is the only write path for World mutations.
+
+---
+
+## 2026-11-30 — Mode INTERACT; player action outside Tick
+
+- **One Mode: `INTERACT`.** `GameMode` has a single member, `INTERACT = "interact"`. `GameState.mode` (str, default `"interact"`) persists it; `bootstrap` and `new_game` set it. `read_mode(state)` returns `GameMode(state.mode)` and rejects an unknown string. The old `EXPLORE` mode and the argument-less `read_mode()` are gone.
+- **Closed ENGINE verb set.** `Verb` = TALK, TOUCH, ITEM, SEARCH, MOVE (5). STOP dropped; WAIT stays commented; `TXT_VERBS` removed. New `TargetKind`: NONE, DOOR, ITEM, ENTITY, ITEM_OR_ENTITY.
+- **Mode contract.** `ModeContract(mode, verbs: tuple[VerbContract(verb, target)])`. INTERACT: MOVE → DOOR of the current room; TALK → ENTITY in the current room (required); TOUCH → ITEM or ENTITY in the current room (a held item is not a TOUCH target); SEARCH → NONE (`target_id` must be None); ITEM → a held ITEM. `target_kind(verb)` reads the contract.
+- **`ActionProposal(verb, action_id, target_id=None)`** is the structured action. `validate_action` (pure) checks, before any write: RUN_ENDED, verb belongs to the Mode, target fits the contract; otherwise TARGET_NOT_FOUND or LOCKED. No new `WhyDeny` member.
+- **T1: a player action does NOT advance the clock and is NOT a Tick.** No verb has a time cost; `VERB_COST` and `emit_tick` were removed. The verb-time relation is excluded. An applied action becomes an `ActionRecord(action_id, verb, target_id)` in `GameState.actions`, never in `World.applied_ticks`.
+- **Idempotency by `action_id`.** `apply_action`: RUN_ENDED first; same `action_id` + same payload → DUPLICATE; same `action_id`, different payload → CONFLICT (status reuses `TickStatus`); nothing is written in either case. `persistence.record_action` mirrors `record_tick` for the action log, without `apply_tick`, and refuses any action save that moves the clock.
+- **MOVE uses `World.cross_door(world, door_id)`** (pure; reuses `try_move` / `other_side`; RUN_ENDED first; missing or not-in-room door TARGET_NOT_FOUND; locked LOCKED). No Tick, no clock.
+- **Time is only the continuous WORLD clock.** `Tick` stays WORLD-time, `amount >= 1`, `apply_tick` and `DEFAULT_TIME_SCALE = 18` unchanged. `apply_elapsed(world, real_seconds, tick_id)` is the only play-loop path that applies a Tick: `make_world_tick(real_seconds, tick_id, world.time_scale)` → `apply_tick` (1 real s × 18 = 18 game s). `record_elapsed` adds the existing `record_tick` autosave. The caller supplies `real_seconds` (int >= 1); the engine never reads the wall clock.
+- **Ellipse removed.** `BLOCK_STARTS`, `minutes_to_next_block`, `emit_ellipse` and their kernel are gone.
+- **`run_turn` / `play_step` take an `ActionProposal`.** Order: action (MOVE via `cross_door`) → declared triggers → flags → effects veto/commit → modifiers → unlocks → run end → save. Flags are stamped with the action count (`len(state.actions)`), not `len(applied_ticks)`.
+- `RelationTrigger.target_id` (optional): when set it must name a known door/item/entity matching the verb's TargetKind; `matching_triggers` takes the action `target_id` (the door id for MOVE, so existing `door_id` triggers still work).
+- `RoomGlance` gained `items` and `entities` (ids in the player's room). Lock data stays hidden.
+- `build_context(before, application, state)`: mode comes from `read_mode(state)`; the clock only moves through WORLD ticks.
+- Heist demo: TALK targets `guard`. The 9 actions leave the clock at day 1, 22:30; flags, effects, inventory, unlocks and run end are unchanged.
+- Out of scope: Narrator / Phase C, a second Mode, ACTION as Tick, `Tick.amount = 0`, unlock profile outside the save, time windows on Flag/Condition/TimeAffect.
+- Kernels OK: all.
+
+---
+
+## 2026-12-01 — Verb set C: MOVE, SEARCH, TALK, USE
+
+- **Verb set C.** `Verb` = MOVE, SEARCH, TALK, USE (4). TOUCH and ITEM removed; the WAIT comment removed. REST is parked: not a member, no code. `TargetKind` = DOOR, ITEM_IN_ROOM, ITEM_HELD, ITEM_ROOM_OR_HELD, ENTITY, SEARCH_TARGET, USE_ON (NONE, ITEM, ITEM_OR_ENTITY removed).
+- **INTERACT contract.** MOVE → DOOR of the current room. SEARCH → SEARCH_TARGET, always required: the room id (floor), a door of the room, an item in the room (any species, hidden included), an entity in the room, or `wall` / `walls` (always valid, even with no WALL item declared). TALK → a visible ENTITY in the current room; a hidden entity is TARGET_NOT_FOUND so the glance and TALK agree. USE → ITEM_ROOM_OR_HELD: a visible room item with no `on_id`, or a held item with optional `on_id` (`VerbContract.on = USE_ON`): `self`, a door of the current room, or a visible person/creature in the current room. Anything else is TARGET_NOT_FOUND.
+- **`ActionProposal(verb, action_id, target_id=None, on_id=None)`.** `on_id` only for USE of a held item; any other verb with `on_id` is TARGET_NOT_FOUND. Only MOVE calls `cross_door`; no Tick, no clock.
+- **`ActionRecord(action_id, verb, target_id=None, on_id=None)`.** DUPLICATE / CONFLICT compare the full payload including `on_id`.
+- **Triggers.** `RelationTrigger.on_id` (USE only: self, door or entity). `matching_triggers(..., on_id)`: a trigger that declares `on_id` needs the same `on_id`; a trigger without `on_id` matches any `on_id`. A trigger target `wall` or `walls` matches either alias. SEARCH with no matching trigger is APPLIED with no new flags, no Effect, and an unchanged World. Effects may use `WorldOp.REVEAL`.
+- **RoomGlance** omits hidden items and entities; after REVEAL they appear. Doors are never omitted; locks and `key_id` stay hidden.
+- **Heist.** New items: `lamp` (lobby), `desk` (office, FURNITURE), `note` (office, hidden); `vault_key` stays visible; no WALL item. Relations `r_lamp` (USOU lamp) and `r_note` (ACHOU note), condition `c_note`, effect `e_reveal_note` (REVEAL note). Two SEARCH forms find the key and the jewels: the floor (`office` / `vault`) or the item (`vault_key` / `jewels`). `USE lamp` in the lobby raises `r_lamp`; `SEARCH desk` reveals the note. Clock still day 1, 22:30; ENDING still via `back_door` with the jewels.
+- **Demo.** `SCRIPT_FLOOR` and `SCRIPT_ITEM`, 9 story actions each, both reach ENDING with the same World. Kernel probes via `play_step`: office glance before/after SEARCH desk (note hidden -> revealed), SEARCH wall/walls give no flags and an unchanged World, TALK replay DUPLICATE, TALK with no target / not in room / after the guard left TARGET_NOT_FOUND, USE lamp APPLIED, USE lamp with `on_id` TARGET_NOT_FOUND.
+- Kernels OK: all.
+- Pass B rule: `play_step` re-checks each matched trigger with `_trigger_fits` (private, next to `validate_action`, same rules: room lists, hidden, `wall`/`walls`, USE `on_id` via `_use_on_fits`, TALK visible entity, SEARCH room/door/item/entity/wall); a trigger that does not fit is skipped (no flag, applied action unchanged, nothing released). `veto_effect_changes` refuses with the `WhyDeny` of `veto_world_change` as `EffectDecision.reason` (still `str`, e.g. `target_not_found`), never raises; approved path unchanged (`_release_effect`, changes, `applied_effects`). Module compose rejects FURNITURE/CORPSE as USE `on_id`. Nothing new exported.
+- **2026-12-26 (Phase 2 — Continuity JSON Trays):** Added `ENGINE/deterministic/continuity.py` (`scene`/`run` scoped JSON trays outside Pydantic per-turn hot-path), `GameState.continuity` & `Module.continuity`, `GameMaster` pure/persisted declaration, transition, and scene-advance validators blocking silent contradictions and `run_end` mutations, and read-only perception-bounded `NarrationContext.continuity`; all 16 kernels green.
+- **2026-12-26 (Phase 3 — Declarative JSON Modules & Schemas):** Added strict JSON loader/serializer (`load_module_json`, `load_module_file`, `dump_module_json`) in `ENGINE/deterministic/Module.py` (rejecting BOM, duplicate keys, non-standard constants, extra fields, and invalid cross-refs/trays), generated live Draft 2020-12 schemas (`docs/module.schema.json`, `docs/snapshot.schema.json`), exported `modules/heist/heist.module.json`, and proved bit-for-bit identical replay (`GameState`, `state_fingerprint`, `NarrationContext`) against Python `HEIST`.
+- **2026-12-26 (Phase 4 — API Freeze & Handoff Kit):** Pinned `requirements.txt` (`pydantic==2.14.4`, Python 3.13.5), published the 6 vendor-neutral English handoff docs (`ENGINE_CONTRACT.md`, `SOFT_INTEGRATION.md`, `MODULE_AUTHORING.md`, `GLOSSARY.md`, `INVARIANTS.md`, `RUNNING.md`), verified the minimal JSON Module example via `load_module_json` + `bootstrap`, and completed the `rg` audit and 16-kernel suite.

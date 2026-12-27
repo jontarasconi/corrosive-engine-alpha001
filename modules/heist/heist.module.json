@@ -1,0 +1,352 @@
+{
+  "clock": {
+    "day": 1,
+    "hour": 22,
+    "minute": 30,
+    "second": 0
+  },
+  "conditions": [
+    {
+      "id": "c_distract",
+      "required_relation_id": "r_distract"
+    },
+    {
+      "id": "c_key",
+      "required_relation_id": "r_key"
+    },
+    {
+      "id": "c_jewels",
+      "required_relation_id": "r_jewels"
+    },
+    {
+      "id": "c_note",
+      "required_relation_id": "r_note"
+    }
+  ],
+  "continuity": {},
+  "doors": [
+    {
+      "id": "front_door",
+      "key_id": null,
+      "locked": false,
+      "rooms": [
+        "street",
+        "lobby"
+      ]
+    },
+    {
+      "id": "office_door",
+      "key_id": null,
+      "locked": false,
+      "rooms": [
+        "lobby",
+        "office"
+      ]
+    },
+    {
+      "id": "vault_door",
+      "key_id": "vault_key",
+      "locked": true,
+      "rooms": [
+        "lobby",
+        "vault"
+      ]
+    },
+    {
+      "id": "back_door",
+      "key_id": null,
+      "locked": true,
+      "rooms": [
+        "lobby",
+        "alley"
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "changes": [
+        {
+          "op": "move_entity",
+          "room": "street",
+          "target_id": "guard"
+        },
+        {
+          "op": "unlock_door",
+          "room": null,
+          "target_id": "back_door"
+        }
+      ],
+      "id": "e_guard_leaves",
+      "kind": null,
+      "payload": "guard steps out; back door left open",
+      "required_relation_id": "r_distract"
+    },
+    {
+      "changes": [
+        {
+          "op": "add_inventory",
+          "room": null,
+          "target_id": "vault_key"
+        }
+      ],
+      "id": "e_take_key",
+      "kind": null,
+      "payload": "vault key pocketed",
+      "required_relation_id": "r_key"
+    },
+    {
+      "changes": [
+        {
+          "op": "add_inventory",
+          "room": null,
+          "target_id": "jewels"
+        }
+      ],
+      "id": "e_take_jewels",
+      "kind": null,
+      "payload": "jewels in the bag",
+      "required_relation_id": "r_jewels"
+    },
+    {
+      "changes": [],
+      "id": "e_escape",
+      "kind": "ENDING",
+      "payload": "out through the alley",
+      "required_relation_id": "r_escape"
+    },
+    {
+      "changes": [
+        {
+          "op": "reveal",
+          "room": null,
+          "target_id": "note"
+        }
+      ],
+      "id": "e_reveal_note",
+      "kind": null,
+      "payload": "a note was tucked in the desk",
+      "required_relation_id": "r_note"
+    }
+  ],
+  "entities": [
+    {
+      "hidden": false,
+      "id": "guard",
+      "room": "lobby",
+      "species": "person"
+    }
+  ],
+  "id": "heist",
+  "inventory": [],
+  "items": [
+    {
+      "hidden": false,
+      "id": "vault_key",
+      "room": "office",
+      "species": "object"
+    },
+    {
+      "hidden": false,
+      "id": "jewels",
+      "room": "vault",
+      "species": "object"
+    },
+    {
+      "hidden": false,
+      "id": "lamp",
+      "room": "lobby",
+      "species": "object"
+    },
+    {
+      "hidden": false,
+      "id": "desk",
+      "room": "office",
+      "species": "furniture"
+    },
+    {
+      "hidden": true,
+      "id": "note",
+      "room": "office",
+      "species": "object"
+    }
+  ],
+  "modifier_declarations": [
+    {
+      "character_id": "guard",
+      "modifier_id": "suspicious",
+      "relation_id": "r_distract"
+    }
+  ],
+  "player_room": "street",
+  "relations": [
+    {
+      "id": "r_lobby",
+      "object": "lobby",
+      "predicate": "VISITOU",
+      "subject": "Jogador"
+    },
+    {
+      "id": "r_distract",
+      "object": "guard",
+      "predicate": "DISTRAIU",
+      "subject": "Jogador"
+    },
+    {
+      "id": "r_key",
+      "object": "vault_key",
+      "predicate": "ENCONTROU",
+      "subject": "Jogador"
+    },
+    {
+      "id": "r_vault",
+      "object": "vault",
+      "predicate": "VISITOU",
+      "subject": "Jogador"
+    },
+    {
+      "id": "r_jewels",
+      "object": "jewels",
+      "predicate": "PEGOU",
+      "subject": "Jogador"
+    },
+    {
+      "id": "r_escape",
+      "object": "alley",
+      "predicate": "FUGIU",
+      "subject": "Jogador"
+    },
+    {
+      "id": "r_lamp",
+      "object": "lamp",
+      "predicate": "USOU",
+      "subject": "Jogador"
+    },
+    {
+      "id": "r_note",
+      "object": "note",
+      "predicate": "ACHOU",
+      "subject": "Jogador"
+    }
+  ],
+  "rooms": [
+    "street",
+    "lobby",
+    "office",
+    "vault",
+    "alley"
+  ],
+  "time_scale": 18,
+  "title": "Night at the jewellery",
+  "triggers": [
+    {
+      "door_id": null,
+      "on_id": null,
+      "relation_id": "r_lobby",
+      "requires_item": null,
+      "requires_relation_id": null,
+      "room": "lobby",
+      "target_id": null,
+      "verb": "move"
+    },
+    {
+      "door_id": null,
+      "on_id": null,
+      "relation_id": "r_distract",
+      "requires_item": null,
+      "requires_relation_id": "r_lobby",
+      "room": "lobby",
+      "target_id": "guard",
+      "verb": "talk"
+    },
+    {
+      "door_id": null,
+      "on_id": null,
+      "relation_id": "r_key",
+      "requires_item": null,
+      "requires_relation_id": null,
+      "room": "office",
+      "target_id": "office",
+      "verb": "search"
+    },
+    {
+      "door_id": null,
+      "on_id": null,
+      "relation_id": "r_key",
+      "requires_item": null,
+      "requires_relation_id": null,
+      "room": "office",
+      "target_id": "vault_key",
+      "verb": "search"
+    },
+    {
+      "door_id": null,
+      "on_id": null,
+      "relation_id": "r_vault",
+      "requires_item": null,
+      "requires_relation_id": null,
+      "room": "vault",
+      "target_id": null,
+      "verb": "move"
+    },
+    {
+      "door_id": null,
+      "on_id": null,
+      "relation_id": "r_jewels",
+      "requires_item": null,
+      "requires_relation_id": null,
+      "room": "vault",
+      "target_id": "vault",
+      "verb": "search"
+    },
+    {
+      "door_id": null,
+      "on_id": null,
+      "relation_id": "r_jewels",
+      "requires_item": null,
+      "requires_relation_id": null,
+      "room": "vault",
+      "target_id": "jewels",
+      "verb": "search"
+    },
+    {
+      "door_id": null,
+      "on_id": null,
+      "relation_id": "r_escape",
+      "requires_item": "jewels",
+      "requires_relation_id": null,
+      "room": "alley",
+      "target_id": null,
+      "verb": "move"
+    },
+    {
+      "door_id": null,
+      "on_id": null,
+      "relation_id": "r_lamp",
+      "requires_item": null,
+      "requires_relation_id": null,
+      "room": "lobby",
+      "target_id": "lamp",
+      "verb": "use"
+    },
+    {
+      "door_id": null,
+      "on_id": null,
+      "relation_id": "r_note",
+      "requires_item": null,
+      "requires_relation_id": null,
+      "room": "office",
+      "target_id": "desk",
+      "verb": "search"
+    }
+  ],
+  "unlocks": [
+    {
+      "id": "u_clean_job",
+      "mode": "AND",
+      "relation_ids": [
+        "r_distract",
+        "r_jewels"
+      ]
+    }
+  ]
+}

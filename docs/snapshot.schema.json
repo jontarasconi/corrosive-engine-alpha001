@@ -1,0 +1,653 @@
+{
+  "$defs": {
+    "ActionRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "action_id": {
+          "minLength": 1,
+          "title": "Action Id",
+          "type": "string"
+        },
+        "on_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "On Id"
+        },
+        "target_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Id"
+        },
+        "verb": {
+          "$ref": "#/$defs/Verb"
+        }
+      },
+      "required": [
+        "action_id",
+        "verb"
+      ],
+      "title": "ActionRecord",
+      "type": "object"
+    },
+    "Cast": {
+      "additionalProperties": false,
+      "properties": {
+        "notifications": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Notifications",
+          "type": "array"
+        }
+      },
+      "title": "Cast",
+      "type": "object"
+    },
+    "ContinuityEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "context": {
+          "minLength": 1,
+          "title": "Context",
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "scene",
+            "run"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "value": {
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope",
+        "value"
+      ],
+      "title": "ContinuityEntry",
+      "type": "object"
+    },
+    "ContinuityTrays": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "$ref": "#/$defs/ContinuityEntry"
+        },
+        "propertyNames": {
+          "minLength": 1
+        },
+        "type": "object"
+      },
+      "propertyNames": {
+        "minLength": 1
+      },
+      "title": "ContinuityTrays",
+      "type": "object"
+    },
+    "Door": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "key_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Key Id"
+        },
+        "locked": {
+          "default": false,
+          "title": "Locked",
+          "type": "boolean"
+        },
+        "rooms": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Rooms",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "rooms"
+      ],
+      "title": "Door",
+      "type": "object"
+    },
+    "Entity": {
+      "additionalProperties": false,
+      "properties": {
+        "hidden": {
+          "default": false,
+          "title": "Hidden",
+          "type": "boolean"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "room": {
+          "minLength": 1,
+          "title": "Room",
+          "type": "string"
+        },
+        "species": {
+          "$ref": "#/$defs/EntitySpecies",
+          "default": "person"
+        }
+      },
+      "required": [
+        "id",
+        "room"
+      ],
+      "title": "Entity",
+      "type": "object"
+    },
+    "EntitySpecies": {
+      "enum": [
+        "person",
+        "creature",
+        "furniture",
+        "corpse"
+      ],
+      "title": "EntitySpecies",
+      "type": "string"
+    },
+    "Flag": {
+      "additionalProperties": false,
+      "properties": {
+        "consolidated_at_tick": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Consolidated At Tick"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "relation_id": {
+          "minLength": 1,
+          "title": "Relation Id",
+          "type": "string"
+        },
+        "source_action_id": {
+          "minLength": 1,
+          "title": "Source Action Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "source_action_id",
+        "relation_id"
+      ],
+      "title": "Flag",
+      "type": "object"
+    },
+    "GameClock": {
+      "additionalProperties": false,
+      "properties": {
+        "day": {
+          "minimum": 1,
+          "title": "Day",
+          "type": "integer"
+        },
+        "hour": {
+          "maximum": 23,
+          "minimum": 0,
+          "title": "Hour",
+          "type": "integer"
+        },
+        "minute": {
+          "maximum": 59,
+          "minimum": 0,
+          "title": "Minute",
+          "type": "integer"
+        },
+        "second": {
+          "default": 0,
+          "maximum": 59,
+          "minimum": 0,
+          "title": "Second",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "day",
+        "hour",
+        "minute"
+      ],
+      "title": "GameClock",
+      "type": "object"
+    },
+    "GameState": {
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ActionRecord"
+          },
+          "title": "Actions",
+          "type": "array"
+        },
+        "cast": {
+          "$ref": "#/$defs/Cast",
+          "default": {
+            "notifications": []
+          }
+        },
+        "continuity": {
+          "$ref": "#/$defs/ContinuityTrays",
+          "default": {},
+          "title": "Continuity"
+        },
+        "mode": {
+          "default": "interact",
+          "title": "Mode",
+          "type": "string"
+        },
+        "playthrough": {
+          "$ref": "#/$defs/Playthrough",
+          "default": {
+            "applied_modifiers": [],
+            "flags": [],
+            "modifiers": [],
+            "permanent_unlocks": [],
+            "relations": []
+          }
+        },
+        "world": {
+          "$ref": "#/$defs/World"
+        }
+      },
+      "required": [
+        "world"
+      ],
+      "title": "GameState",
+      "type": "object"
+    },
+    "Item": {
+      "additionalProperties": false,
+      "properties": {
+        "hidden": {
+          "default": false,
+          "title": "Hidden",
+          "type": "boolean"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "room": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Room"
+        },
+        "species": {
+          "$ref": "#/$defs/ItemSpecies",
+          "default": "object"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "Item",
+      "type": "object"
+    },
+    "ItemSpecies": {
+      "enum": [
+        "object",
+        "furniture",
+        "wall",
+        "corpse"
+      ],
+      "title": "ItemSpecies",
+      "type": "string"
+    },
+    "Modifier": {
+      "additionalProperties": false,
+      "properties": {
+        "character_id": {
+          "minLength": 1,
+          "title": "Character Id",
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "source_flag_id": {
+          "minLength": 1,
+          "title": "Source Flag Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "character_id",
+        "source_flag_id"
+      ],
+      "title": "Modifier",
+      "type": "object"
+    },
+    "Playthrough": {
+      "additionalProperties": false,
+      "properties": {
+        "applied_modifiers": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Applied Modifiers",
+          "type": "array"
+        },
+        "flags": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Flag"
+          },
+          "title": "Flags",
+          "type": "array"
+        },
+        "modifiers": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Modifier"
+          },
+          "title": "Modifiers",
+          "type": "array"
+        },
+        "permanent_unlocks": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Permanent Unlocks",
+          "type": "array"
+        },
+        "relations": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Relation"
+          },
+          "title": "Relations",
+          "type": "array"
+        }
+      },
+      "title": "Playthrough",
+      "type": "object"
+    },
+    "Relation": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "object": {
+          "minLength": 1,
+          "title": "Object",
+          "type": "string"
+        },
+        "predicate": {
+          "minLength": 1,
+          "title": "Predicate",
+          "type": "string"
+        },
+        "subject": {
+          "minLength": 1,
+          "title": "Subject",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "subject",
+        "predicate",
+        "object"
+      ],
+      "title": "Relation",
+      "type": "object"
+    },
+    "Tick": {
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "minimum": 1,
+          "title": "Amount",
+          "type": "integer"
+        },
+        "door_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Door Id"
+        },
+        "origin": {
+          "$ref": "#/$defs/TickOrigin",
+          "default": "action"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "source_action_id": {
+          "minLength": 1,
+          "title": "Source Action Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "amount",
+        "reason",
+        "source_action_id"
+      ],
+      "title": "Tick",
+      "type": "object"
+    },
+    "TickOrigin": {
+      "enum": [
+        "action",
+        "world"
+      ],
+      "title": "TickOrigin",
+      "type": "string"
+    },
+    "Verb": {
+      "enum": [
+        "move",
+        "search",
+        "talk",
+        "use"
+      ],
+      "title": "Verb",
+      "type": "string"
+    },
+    "World": {
+      "additionalProperties": false,
+      "properties": {
+        "applied_effects": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Applied Effects",
+          "type": "array"
+        },
+        "applied_ticks": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Tick"
+          },
+          "title": "Applied Ticks",
+          "type": "array"
+        },
+        "clock": {
+          "$ref": "#/$defs/GameClock"
+        },
+        "doors": {
+          "items": {
+            "$ref": "#/$defs/Door"
+          },
+          "title": "Doors",
+          "type": "array"
+        },
+        "effect_released": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Effect Released",
+          "type": "array"
+        },
+        "entities": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Entity"
+          },
+          "title": "Entities",
+          "type": "array"
+        },
+        "inventory": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Inventory",
+          "type": "array"
+        },
+        "items": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Item"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "player_room": {
+          "minLength": 1,
+          "title": "Player Room",
+          "type": "string"
+        },
+        "rooms": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Rooms",
+          "type": "array"
+        },
+        "run_end": {
+          "anyOf": [
+            {
+              "enum": [
+                "ENDING",
+                "GAME_OVER"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Run End"
+        },
+        "time_scale": {
+          "default": 18,
+          "minimum": 1,
+          "title": "Time Scale",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "clock",
+        "rooms",
+        "doors",
+        "player_room"
+      ],
+      "title": "World",
+      "type": "object"
+    }
+  },
+  "$id": "corrosive-engine/alpha001/snapshot.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "state": {
+      "$ref": "#/$defs/GameState"
+    },
+    "state_id": {
+      "minLength": 1,
+      "title": "State Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "state_id",
+    "state"
+  ],
+  "title": "Snapshot",
+  "type": "object"
+}

@@ -1,0 +1,660 @@
+{
+  "$defs": {
+    "Condition": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "required_relation_id": {
+          "minLength": 1,
+          "title": "Required Relation Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "required_relation_id"
+      ],
+      "title": "Condition",
+      "type": "object"
+    },
+    "ContinuityEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "context": {
+          "minLength": 1,
+          "title": "Context",
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "scene",
+            "run"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "value": {
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope",
+        "value"
+      ],
+      "title": "ContinuityEntry",
+      "type": "object"
+    },
+    "ContinuityTrays": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "$ref": "#/$defs/ContinuityEntry"
+        },
+        "propertyNames": {
+          "minLength": 1
+        },
+        "type": "object"
+      },
+      "propertyNames": {
+        "minLength": 1
+      },
+      "title": "ContinuityTrays",
+      "type": "object"
+    },
+    "Door": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "key_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Key Id"
+        },
+        "locked": {
+          "default": false,
+          "title": "Locked",
+          "type": "boolean"
+        },
+        "rooms": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Rooms",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "rooms"
+      ],
+      "title": "Door",
+      "type": "object"
+    },
+    "Effect": {
+      "additionalProperties": false,
+      "properties": {
+        "changes": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/WorldChange"
+          },
+          "title": "Changes",
+          "type": "array"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EffectKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "payload": {
+          "minLength": 1,
+          "title": "Payload",
+          "type": "string"
+        },
+        "required_relation_id": {
+          "minLength": 1,
+          "title": "Required Relation Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "required_relation_id",
+        "payload"
+      ],
+      "title": "Effect",
+      "type": "object"
+    },
+    "EffectKind": {
+      "enum": [
+        "MODIFIER",
+        "ENDING",
+        "GAME_OVER"
+      ],
+      "title": "EffectKind",
+      "type": "string"
+    },
+    "Entity": {
+      "additionalProperties": false,
+      "properties": {
+        "hidden": {
+          "default": false,
+          "title": "Hidden",
+          "type": "boolean"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "room": {
+          "minLength": 1,
+          "title": "Room",
+          "type": "string"
+        },
+        "species": {
+          "$ref": "#/$defs/EntitySpecies",
+          "default": "person"
+        }
+      },
+      "required": [
+        "id",
+        "room"
+      ],
+      "title": "Entity",
+      "type": "object"
+    },
+    "EntitySpecies": {
+      "enum": [
+        "person",
+        "creature",
+        "furniture",
+        "corpse"
+      ],
+      "title": "EntitySpecies",
+      "type": "string"
+    },
+    "GameClock": {
+      "additionalProperties": false,
+      "properties": {
+        "day": {
+          "minimum": 1,
+          "title": "Day",
+          "type": "integer"
+        },
+        "hour": {
+          "maximum": 23,
+          "minimum": 0,
+          "title": "Hour",
+          "type": "integer"
+        },
+        "minute": {
+          "maximum": 59,
+          "minimum": 0,
+          "title": "Minute",
+          "type": "integer"
+        },
+        "second": {
+          "default": 0,
+          "maximum": 59,
+          "minimum": 0,
+          "title": "Second",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "day",
+        "hour",
+        "minute"
+      ],
+      "title": "GameClock",
+      "type": "object"
+    },
+    "Item": {
+      "additionalProperties": false,
+      "properties": {
+        "hidden": {
+          "default": false,
+          "title": "Hidden",
+          "type": "boolean"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "room": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Room"
+        },
+        "species": {
+          "$ref": "#/$defs/ItemSpecies",
+          "default": "object"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "Item",
+      "type": "object"
+    },
+    "ItemSpecies": {
+      "enum": [
+        "object",
+        "furniture",
+        "wall",
+        "corpse"
+      ],
+      "title": "ItemSpecies",
+      "type": "string"
+    },
+    "ModifierDeclaration": {
+      "additionalProperties": false,
+      "properties": {
+        "character_id": {
+          "minLength": 1,
+          "title": "Character Id",
+          "type": "string"
+        },
+        "modifier_id": {
+          "minLength": 1,
+          "title": "Modifier Id",
+          "type": "string"
+        },
+        "relation_id": {
+          "minLength": 1,
+          "title": "Relation Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "relation_id",
+        "modifier_id",
+        "character_id"
+      ],
+      "title": "ModifierDeclaration",
+      "type": "object"
+    },
+    "Relation": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "object": {
+          "minLength": 1,
+          "title": "Object",
+          "type": "string"
+        },
+        "predicate": {
+          "minLength": 1,
+          "title": "Predicate",
+          "type": "string"
+        },
+        "subject": {
+          "minLength": 1,
+          "title": "Subject",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "subject",
+        "predicate",
+        "object"
+      ],
+      "title": "Relation",
+      "type": "object"
+    },
+    "RelationTrigger": {
+      "additionalProperties": false,
+      "properties": {
+        "door_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Door Id"
+        },
+        "on_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "On Id"
+        },
+        "relation_id": {
+          "minLength": 1,
+          "title": "Relation Id",
+          "type": "string"
+        },
+        "requires_item": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requires Item"
+        },
+        "requires_relation_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requires Relation Id"
+        },
+        "room": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Room"
+        },
+        "target_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Id"
+        },
+        "verb": {
+          "$ref": "#/$defs/Verb"
+        }
+      },
+      "required": [
+        "relation_id",
+        "verb"
+      ],
+      "title": "RelationTrigger",
+      "type": "object"
+    },
+    "Unlock": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "mode": {
+          "pattern": "^(AND|OR)$",
+          "title": "Mode",
+          "type": "string"
+        },
+        "relation_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Relation Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "relation_ids",
+        "mode"
+      ],
+      "title": "Unlock",
+      "type": "object"
+    },
+    "Verb": {
+      "enum": [
+        "move",
+        "search",
+        "talk",
+        "use"
+      ],
+      "title": "Verb",
+      "type": "string"
+    },
+    "WorldChange": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "$ref": "#/$defs/WorldOp"
+        },
+        "room": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Room"
+        },
+        "target_id": {
+          "minLength": 1,
+          "title": "Target Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "target_id"
+      ],
+      "title": "WorldChange",
+      "type": "object"
+    },
+    "WorldOp": {
+      "enum": [
+        "unlock_door",
+        "lock_door",
+        "add_inventory",
+        "remove_inventory",
+        "move_item",
+        "move_entity",
+        "reveal"
+      ],
+      "title": "WorldOp",
+      "type": "string"
+    }
+  },
+  "$id": "corrosive-engine/alpha001/module.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "clock": {
+      "$ref": "#/$defs/GameClock"
+    },
+    "conditions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Condition"
+      },
+      "title": "Conditions",
+      "type": "array"
+    },
+    "continuity": {
+      "$ref": "#/$defs/ContinuityTrays",
+      "default": {},
+      "title": "Continuity"
+    },
+    "doors": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Door"
+      },
+      "title": "Doors",
+      "type": "array"
+    },
+    "effects": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Effect"
+      },
+      "title": "Effects",
+      "type": "array"
+    },
+    "entities": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Entity"
+      },
+      "title": "Entities",
+      "type": "array"
+    },
+    "id": {
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+    },
+    "inventory": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Inventory",
+      "type": "array"
+    },
+    "items": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Item"
+      },
+      "title": "Items",
+      "type": "array"
+    },
+    "modifier_declarations": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ModifierDeclaration"
+      },
+      "title": "Modifier Declarations",
+      "type": "array"
+    },
+    "player_room": {
+      "minLength": 1,
+      "title": "Player Room",
+      "type": "string"
+    },
+    "relations": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Relation"
+      },
+      "title": "Relations",
+      "type": "array"
+    },
+    "rooms": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Rooms",
+      "type": "array"
+    },
+    "time_scale": {
+      "default": 18,
+      "minimum": 1,
+      "title": "Time Scale",
+      "type": "integer"
+    },
+    "title": {
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "triggers": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/RelationTrigger"
+      },
+      "title": "Triggers",
+      "type": "array"
+    },
+    "unlocks": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Unlock"
+      },
+      "title": "Unlocks",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "clock",
+    "rooms",
+    "player_room"
+  ],
+  "title": "Module",
+  "type": "object"
+}
